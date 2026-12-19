@@ -1,22 +1,27 @@
 # Fabric-Style Lakehouse & Warehouse Explorer
 
-> **Medallion Lakehouse Architecture (Bronze → Silver → Gold) • OneLake Delta Tables • PySpark Notebooks • Fabric Warehouse SQL • Real-Time Analytics**
+A data engineering project that turns messy synthetic order records into queryable business metrics. The **verified runnable implementation uses local Delta Lake (delta-rs) and DuckDB**. PySpark, OneLake, T-SQL and KQL examples show how the pattern could be implemented in Microsoft Fabric; they were not executed in a Fabric workspace.
 
-An end-to-end data engineering implementation modeled on **Microsoft Fabric** patterns—ingesting datasets into OneLake-structured **Delta Lake** tables, running deduplication and **partitioned Delta compaction**, querying **Gold fact and aggregate tables** via Warehouse SQL, and computing streaming telemetry SLAs.
-
----
+[Open the public Lakehouse Observatory](https://rajadyavath.github.io/microsoft-fabric-data-engineering/) · [Architecture](#architecture) · [Recorded query output](#sample-run)
 
 ## Architecture
 
-![Fabric Lakehouse Architecture](docs/architecture.svg)
-
 ```mermaid
-flowchart LR
-    RAW["CSV & JSONL Datasets"] --> BRZ["Bronze Delta Table (OneLake)"]
-    BRZ --> SLV["Silver Partitioned Delta (region, order_month + Compact)"]
-    SLV --> GLD["Gold Facts + Monthly KPI"]
-    GLD --> WH["Fabric Warehouse SQL Views & T-SQL"]
-    RAW --> KQL["Real-Time Analytics (P95 Latency & SLA Breaches)"]
+flowchart TD
+  subgraph LOCAL["Verified local pipeline"]
+    CSV["Synthetic order CSV"] --> BR["Bronze Delta · raw rows and audit fields"]
+    BR --> SI["Silver Delta · clean, deduplicate and partition"]
+    SI --> GO["Gold Delta · sales facts and KPI groups"]
+    GO --> DU["DuckDB · warehouse queries"]
+    JSONL["Synthetic latency JSONL"] --> REPLAY["Offline replay · P95 and SLA checks"]
+    DU --> SNAP["Generated snapshot JSON"]
+    REPLAY --> SNAP
+  end
+  SNAP --> SITE["Public GitHub Pages dashboard · no live warehouse"]
+  subgraph REFERENCE["Microsoft Fabric references · not executed in Fabric"]
+    NB["OneLake / PySpark notebooks"] --> WH["Fabric Warehouse T-SQL"]
+    KQL["KQL SLA examples"]
+  end
 ```
 
 ### What's Inside
@@ -32,23 +37,6 @@ flowchart LR
 
 ---
 
-## Quick Start
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-
-# Execute complete Bronze -> Silver -> Gold -> Warehouse SQL -> Real-Time pipeline
-python -m src.run_pipeline
-```
-
-### Run Automated Tests
-
-```bash
-pytest -v
-```
-
 ## Verified execution boundary
 
 The local pipeline writes real Delta Lake tables using delta-rs, queries materialized
@@ -60,7 +48,9 @@ fact table and a regional aggregate (not a complete dimensional warehouse), and
 the telemetry example is a replay, not a live Eventstream. No subscription is
 needed for local execution or the static demo.
 
-From the repository root, after installing requirements:
+## Run locally
+
+Use a Python virtual environment and install `requirements.txt`. From the repository root:
 
 ```bash
 python -m pytest -q
@@ -73,7 +63,11 @@ to isolate the Delta and DuckDB files in a temporary directory. The JSON snapsho
 is a derived artifact; GitHub Actions regenerates it from the checked-in fixtures.
 For the live local API instead, use `uvicorn src.web_explorer:app`.
 
-### Sample run
+## Sample run
+
+![DuckDB query result showing net revenue and order count by region](docs/lakehouse-query-evidence.svg)
+
+*Figure drawn from the recorded local pipeline output in [snapshot.json](site/snapshot.json), not from the Fabric service.*
 
 The included synthetic fixtures produce **13 Bronze rows**, **11 Silver orders**,
 **9 Gold KPI groups**, and **$2,134.90** net revenue. The telemetry replay covers
