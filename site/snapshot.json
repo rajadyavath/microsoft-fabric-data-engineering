@@ -1,0 +1,194 @@
+{
+  "bronze": {
+    "delta_version": 0,
+    "files_count": 1,
+    "layer": "bronze",
+    "rows_ingested": 13
+  },
+  "engine": "Local Delta Lake + DuckDB",
+  "event_replay": {
+    "by_region": {
+      "APAC": {
+        "avg_latency_ms": 252.1,
+        "errors": 1,
+        "events": 2
+      },
+      "EMEA": {
+        "avg_latency_ms": 72.0,
+        "errors": 0,
+        "events": 3
+      },
+      "NA": {
+        "avg_latency_ms": 168.13,
+        "errors": 1,
+        "events": 3
+      }
+    },
+    "error_rate_pct": 25.0,
+    "p95_latency_ms": 404.47,
+    "sla_breach_count": 2,
+    "sla_breaches": [
+      {
+        "endpoint": "/v1/query",
+        "event_id": "EVT-04",
+        "latency_ms": 412.8,
+        "region": "NA",
+        "status": 503,
+        "ts": "2026-04-12T12:00:08Z"
+      },
+      {
+        "endpoint": "/v1/query",
+        "event_id": "EVT-07",
+        "latency_ms": 389.0,
+        "region": "APAC",
+        "status": 500,
+        "ts": "2026-04-12T12:00:15Z"
+      }
+    ],
+    "total_events": 8
+  },
+  "fabric_warehouse_sql": {
+    "category_ranking": [
+      {
+        "avg_order_value_usd": 327.5,
+        "category": "Storage",
+        "orders": 3,
+        "total_net_revenue_usd": 982.5
+      },
+      {
+        "avg_order_value_usd": 278.4,
+        "category": "AI Services",
+        "orders": 2,
+        "total_net_revenue_usd": 556.8
+      },
+      {
+        "avg_order_value_usd": 105.15,
+        "category": "Cloud Compute",
+        "orders": 4,
+        "total_net_revenue_usd": 420.6
+      },
+      {
+        "avg_order_value_usd": 87.5,
+        "category": "Networking",
+        "orders": 2,
+        "total_net_revenue_usd": 175.0
+      }
+    ],
+    "region_summary": [
+      {
+        "orders": 5,
+        "region": "NA",
+        "revenue_usd": 1085.0
+      },
+      {
+        "orders": 3,
+        "region": "APAC",
+        "revenue_usd": 627.8
+      },
+      {
+        "orders": 3,
+        "region": "EMEA",
+        "revenue_usd": 422.1
+      }
+    ],
+    "total_net_revenue_usd": 2134.9
+  },
+  "medallion": {
+    "bronze_rows": 13,
+    "deduped_or_filtered_rows": 2,
+    "gold_kpi_rows": 9,
+    "silver_clean_rows": 11,
+    "silver_compact_files_added": 0,
+    "silver_delta_version": 0
+  },
+  "rows": [
+    {
+      "category": "Storage",
+      "customer_id": "CUST-04",
+      "net_revenue_usd": 414.0,
+      "order_id": "ORD-1011",
+      "order_month": "2026-04",
+      "region": "NA"
+    },
+    {
+      "category": "AI Services",
+      "customer_id": "CUST-07",
+      "net_revenue_usd": 384.0,
+      "order_id": "ORD-1009",
+      "order_month": "2026-03",
+      "region": "NA"
+    },
+    {
+      "category": "Storage",
+      "customer_id": "CUST-06",
+      "net_revenue_usd": 350.0,
+      "order_id": "ORD-1007",
+      "order_month": "2026-03",
+      "region": "APAC"
+    },
+    {
+      "category": "Storage",
+      "customer_id": "CUST-02",
+      "net_revenue_usd": 218.5,
+      "order_id": "ORD-1002",
+      "order_month": "2026-01",
+      "region": "EMEA"
+    },
+    {
+      "category": "AI Services",
+      "customer_id": "CUST-03",
+      "net_revenue_usd": 172.8,
+      "order_id": "ORD-1003",
+      "order_month": "2026-01",
+      "region": "APAC"
+    },
+    {
+      "category": "Cloud Compute",
+      "customer_id": "CUST-01",
+      "net_revenue_usd": 133.0,
+      "order_id": "ORD-1005",
+      "order_month": "2026-02",
+      "region": "NA"
+    },
+    {
+      "category": "Cloud Compute",
+      "customer_id": "CUST-09",
+      "net_revenue_usd": 106.4,
+      "order_id": "ORD-1012",
+      "order_month": "2026-04",
+      "region": "EMEA"
+    },
+    {
+      "category": "Networking",
+      "customer_id": "CUST-08",
+      "net_revenue_usd": 105.0,
+      "order_id": "ORD-1010",
+      "order_month": "2026-03",
+      "region": "APAC"
+    },
+    {
+      "category": "Cloud Compute",
+      "customer_id": "CUST-02",
+      "net_revenue_usd": 97.2,
+      "order_id": "ORD-1008",
+      "order_month": "2026-03",
+      "region": "EMEA"
+    },
+    {
+      "category": "Cloud Compute",
+      "customer_id": "CUST-01",
+      "net_revenue_usd": 84.0,
+      "order_id": "ORD-1001",
+      "order_month": "2026-01",
+      "region": "NA"
+    },
+    {
+      "category": "Networking",
+      "customer_id": "CUST-04",
+      "net_revenue_usd": 70.0,
+      "order_id": "ORD-1004",
+      "order_month": "2026-02",
+      "region": "NA"
+    }
+  ]
+}

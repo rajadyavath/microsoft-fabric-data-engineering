@@ -1,0 +1,9 @@
+// Microsoft Fabric Real-Time Analytics (KQL Eventhouse)
+ApiTelemetryStream
+| where ts > ago(1h)
+| summarize
+    EventCount = count(),
+    ErrorCount = countif(status >= 500),
+    P95LatencyMs = percentile(latency_ms, 95)
+    by region, bin(ts, 5m)
+| order by P95LatencyMs desc

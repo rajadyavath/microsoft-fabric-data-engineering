@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "microsoft-fabric-lakehouse-project"
+version = "1.0.0"
+description = "End-to-end Microsoft Fabric Medallion Lakehouse, OneLake Delta Tables, PySpark notebooks, Warehouse SQL, and Real-Time Analytics."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "deltalake>=0.20.0",
+    "pyarrow>=17.0.0",
+    "pandas>=2.2.0",
+    "duckdb>=1.1.0",
+    "pydantic>=2.9.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

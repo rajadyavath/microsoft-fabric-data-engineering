@@ -1,0 +1,8 @@
+{"event_id": "EVT-01", "ts": "2026-04-12T12:00:01Z", "region": "NA", "endpoint": "/v1/query", "latency_ms": 42.1, "status": 200}
+{"event_id": "EVT-02", "ts": "2026-04-12T12:00:03Z", "region": "EMEA", "endpoint": "/v1/query", "latency_ms": 58.4, "status": 200}
+{"event_id": "EVT-03", "ts": "2026-04-12T12:00:05Z", "region": "APAC", "endpoint": "/v1/ingest", "latency_ms": 115.2, "status": 200}
+{"event_id": "EVT-04", "ts": "2026-04-12T12:00:08Z", "region": "NA", "endpoint": "/v1/query", "latency_ms": 412.8, "status": 503}
+{"event_id": "EVT-05", "ts": "2026-04-12T12:00:10Z", "region": "EMEA", "endpoint": "/v1/query", "latency_ms": 63.0, "status": 200}
+{"event_id": "EVT-06", "ts": "2026-04-12T12:00:12Z", "region": "NA", "endpoint": "/v1/query", "latency_ms": 49.5, "status": 200}
+{"event_id": "EVT-07", "ts": "2026-04-12T12:00:15Z", "region": "APAC", "endpoint": "/v1/query", "latency_ms": 389.0, "status": 500}
+{"event_id": "EVT-08", "ts": "2026-04-12T12:00:18Z", "region": "EMEA", "endpoint": "/v1/ingest", "latency_ms": 94.6, "status": 200}

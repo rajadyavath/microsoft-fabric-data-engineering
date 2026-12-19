@@ -1,0 +1,14 @@
+order_id,customer_id,order_timestamp,region,category,product_name,quantity,unit_price_usd,discount_pct,order_status
+ORD-1001,CUST-01,2026-01-05T09:15:00Z,NA,Cloud Compute,GPU Instance Hour,24,3.50,0.0,completed
+ORD-1002,CUST-02,2026-01-12T14:22:00Z,EMEA,Storage,OneLake Capacity TB,10,23.00,0.05,completed
+ORD-1003,CUST-03,2026-01-19T11:04:00Z,APAC,AI Services,Vector Index Node,4,48.00,0.10,completed
+ORD-1003,CUST-03,2026-01-19T11:04:00Z,APAC,AI Services,Vector Index Node,4,48.00,0.10,completed
+ORD-1004,CUST-04,2026-02-02T16:45:00Z,NA,Networking,Private Link Gateway,2,35.00,0.0,completed
+ORD-1005,CUST-01,2026-02-14T08:30:00Z,NA,Cloud Compute,GPU Instance Hour,40,3.50,0.05,completed
+ORD-1006,CUST-05,2026-02-20T19:10:00Z,EMEA,AI Services,LLM Gateway Tokens,15,12.00,0.0,cancelled
+ORD-1007,CUST-06,2026-03-03T10:05:00Z,APAC,Storage,Delta Archive TB,25,14.00,0.0,completed
+ORD-1008,CUST-02,2026-03-11T13:55:00Z,EMEA,Cloud Compute,Spark Serverless vCore,60,1.80,0.10,completed
+ORD-1009,CUST-07,2026-03-18T17:40:00Z,NA,AI Services,Vector Index Node,8,48.00,0.0,completed
+ORD-1010,CUST-08,2026-03-25T20:15:00Z,APAC,Networking,Private Link Gateway,3,35.00,0.0,completed
+ORD-1011,CUST-04,2026-04-04T07:50:00Z,NA,Storage,OneLake Capacity TB,18,23.00,0.0,completed
+ORD-1012,CUST-09,2026-04-12T12:00:00Z,EMEA,Cloud Compute,GPU Instance Hour,32,3.50,0.05,completed
