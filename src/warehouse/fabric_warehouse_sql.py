@@ -6,6 +6,9 @@ import duckdb
 from deltalake import DeltaTable
 
 
+DUCKDB_CONFIG = {"threads": 1, "memory_limit": "96MB", "enable_external_access": False}
+
+
 def build_and_query_warehouse(onelake_root: Path, db_path: Path) -> Dict[str, Any]:
     """
     Materialize Gold Delta tables into an analytical SQL Warehouse (DuckDB local mirror
@@ -15,7 +18,7 @@ def build_and_query_warehouse(onelake_root: Path, db_path: Path) -> Dict[str, An
     kpi_df = DeltaTable(str(onelake_root / "Tables" / "gold" / "gold_region_monthly_kpi")).to_pandas()
 
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect(str(db_path))
+    con = duckdb.connect(str(db_path), config=DUCKDB_CONFIG)
     try:
         con.register("fact_src", fact_df)
         con.register("kpi_src", kpi_df)

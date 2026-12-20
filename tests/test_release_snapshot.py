@@ -21,3 +21,41 @@ def test_missing_source_is_not_replaced_with_mock_output(tmp_path: Path):
 
     with pytest.raises(FileNotFoundError):
         run_end_to_end_pipeline(base_dir=tmp_path)
+
+
+def test_atomic_snapshot_failure(tmp_path, monkeypatch):
+    import pytest
+    from src.run_pipeline import publish_snapshot
+
+    snapshot = tmp_path / "snapshot.json"
+    publish_snapshot(snapshot, '{"state":"good"}')
+
+    def fail_replace(staged, destination):
+        assert staged.read_bytes() == b'{"state":"new"}\n'
+        raise OSError("injected replace error")
+
+    monkeypatch.setattr("src.run_pipeline.os.replace", fail_replace)
+    with pytest.raises(OSError, match="injected"):
+        publish_snapshot(snapshot, '{"state":"new"}')
+    assert snapshot.read_bytes() == b'{"state":"good"}\n'
+    assert list(tmp_path.iterdir()) == [snapshot]
+
+
+def test_cli_rebuild_preserves_last_good_on_failure(tmp_path):
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    snapshot = tmp_path / "published" / "snapshot.json"
+    cmd = [sys.executable, "-m", "src.run_pipeline", "--snapshot", str(snapshot)]
+    subprocess.run(cmd, cwd=root, check=True, capture_output=True, timeout=90)
+    before = snapshot.read_bytes()
+    assert before == (root / "site" / "snapshot.json").read_bytes()
+    blocker = tmp_path / "not-a-directory"
+    blocker.touch()
+    failure = subprocess.run([*cmd, "--output-dir", str(blocker)], cwd=root,
+                             capture_output=True, timeout=90)
+    assert failure.returncode != 0 and snapshot.read_bytes() == before
+    assert list(snapshot.parent.iterdir()) == [snapshot]
+    subprocess.run(cmd, cwd=root, check=True, capture_output=True, timeout=90)
+    assert snapshot.read_bytes() == before

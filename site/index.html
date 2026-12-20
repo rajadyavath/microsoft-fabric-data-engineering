@@ -1,13 +1,36 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lakehouse Observatory</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script></head>
-<body><main>
-<header><p class="label">DATA ENGINEERING / PORTFOLIO DEMO</p><h1>Lakehouse Observatory</h1><p>Follow synthetic retail orders from raw CSV through Delta Lake to a DuckDB warehouse.</p></header>
-<aside>This static explorer uses an exported local pipeline run. It is not a live Microsoft Fabric workspace.</aside>
-<section><h2>Medallion pipeline</h2><div id="cards" class="grid" aria-live="polite"></div></section>
-<section><div class="bar"><h2>Gold sales facts</h2><label>Region <select id="region"><option value="">All regions</option></select></label></div>
-<p id="result" role="status">Loading verified snapshot…</p>
-<div class="scroll"><table><thead><tr><th>Order</th><th>Region</th><th>Category</th><th>Month</th><th>Net USD</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section><h2>Event replay</h2><p id="replay"></p></section><footer><a href="./snapshot.json">Download the generated snapshot</a></footer>
-</main></body></html>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakehouse Observatory</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script>
+</head>
+<body>
+<header class="mast"><div class="shell"><span class="brand">Lakehouse Observatory</span><span class="context">Pipeline inspector</span></div></header>
+<main class="shell">
+<section class="intro" aria-labelledby="title"><h1 id="title">Inspect the retail pipeline</h1>
+<p id="mode">Static snapshot · Exported from the local Delta Lake and DuckDB pipeline. Not a live Microsoft Fabric workspace.</p>
+</section>
+<nav id="stages" class="stages" aria-label="Pipeline stages" hidden>
+<button type="button" data-stage="bronze" aria-pressed="true"><span>01 / Ingest</span><strong>Bronze</strong></button>
+<button type="button" data-stage="silver" aria-pressed="false"><span>02 / Clean</span><strong>Silver</strong></button>
+<button type="button" data-stage="gold" aria-pressed="false"><span>03 / Serve</span><strong>Gold</strong></button>
+</nav>
+<section id="detail" class="stage-detail" aria-labelledby="stage-title"><h2 id="stage-title">Loading pipeline evidence…</h2><p id="stage-purpose"></p><dl id="stage-facts"></dl></section>
+<section id="query" class="query" aria-labelledby="query-title" hidden>
+<h2 id="query-title" class="query-heading">Prepared warehouse query</h2>
+<p class="query-note" id="query-note"></p>
+<pre class="statement" aria-label="Read-only SQL statement"><code id="fixed-sql">SELECT order_id, customer_id, region, category, order_month, net_revenue_usd
+FROM gold_fact_sales WHERE (? IS NULL OR region = ?)
+ORDER BY net_revenue_usd DESC, order_id LIMIT 15 OFFSET ?</code></pre>
+<div class="toolbar"><div><h3>Gold sales facts</h3><p id="bindings"></p></div>
+<div class="controls"><label for="region">Region <select id="region"><option value="">All regions</option></select></label><button type="button" id="run" hidden>Run query</button></div></div>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="query-title"><table>
+<thead><tr><th scope="col">Order</th><th scope="col">Region</th><th scope="col">Category</th><th scope="col">Month</th><th scope="col">Net USD</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p id="result" role="status"></p>
+<div class="controls" id="pagination" hidden><button type="button" id="previous">Previous page</button><button type="button" id="next">Next page</button></div>
+</section>
+<section id="replay-panel" class="replay" hidden aria-labelledby="replay-title"><h2 id="replay-title">Recorded event replay</h2><p id="replay"></p></section>
+<footer><a href="./snapshot.json">Download exported snapshot (JSON)</a></footer>
+</main>
+</body></html>

@@ -6,7 +6,7 @@ import pyarrow as pa
 from deltalake import DeltaTable, write_deltalake
 
 
-def transform_bronze_to_silver_and_gold(onelake_root: Path) -> dict:
+def transform_bronze_to_silver_and_gold(onelake_root: Path, *, detailed_counts: bool = False) -> dict:
     """
     Execute Medallion Silver -> Gold transformations over Delta Lake tables:
     1. Deduplicate order_id, filter cancelled orders, cast timestamps, compute net_revenue_usd.
@@ -23,6 +23,8 @@ def transform_bronze_to_silver_and_gold(onelake_root: Path) -> dict:
 
     # Deduplicate and standardize
     df = df.drop_duplicates(subset=["order_id"], keep="last").copy()
+    duplicate_rows = raw_count - len(df)
+    cancelled_orders = int(df["order_status"].eq("cancelled").sum())
     df = df[df["order_status"] == "completed"].copy()
     df["order_ts"] = pd.to_datetime(df["order_timestamp"], utc=True)
     df["order_month"] = df["order_ts"].dt.strftime("%Y-%m")
@@ -81,6 +83,8 @@ def transform_bronze_to_silver_and_gold(onelake_root: Path) -> dict:
     )
 
     return {
+        **({"duplicate_rows": duplicate_rows, "cancelled_orders": cancelled_orders,
+            "other_filtered_orders": raw_count - duplicate_rows - cancelled_orders - len(df)} if detailed_counts else {}),
         "bronze_rows": raw_count,
         "silver_clean_rows": len(df),
         "deduped_or_filtered_rows": raw_count - len(df),
