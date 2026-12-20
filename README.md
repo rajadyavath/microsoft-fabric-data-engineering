@@ -6,6 +6,8 @@ DuckDB. The pipeline runs locally using delta-rs. The
 [Microsoft Fabric notebooks](notebooks/), [T-SQL](sql/) and [KQL](kql/) are
 reference examples, not evidence of a run in a Fabric workspace.
 
+**[Open the live Lakehouse](https://fabric-lakehouse-observatory.onrender.com/)** — in Gold, choose a region and select **Run query** to explore 10,000 synthetic orders. No sign-in needed; the first visit after idle can take a minute.
+
 ## Run it locally
 
 Use Python 3.12 in a virtual environment. From the repository root:
@@ -61,7 +63,7 @@ snapshot. See the [architecture notes](docs/ARCHITECTURE.md) and
 The live app defaults to a repeatable **synthetic** 2025 retail dataset, not
 customer records. It generates the CSV in temporary storage from a fixed seed.
 Twelve months have different order volumes; regional mix, product, quantity and
-discount vary. The fixture produced 10,000 completed orders, 250 exact
+discount vary. The generated input produces 10,000 completed orders, 250 exact
 duplicate rows and 400 unique cancellations. Silver counts removals after
 deduplication; the 36 Gold region/month groups are aggregates, not 36 orders.
 
