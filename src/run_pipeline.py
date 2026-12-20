@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 import duckdb
+from src.synthetic_orders import generate_orders
 from src.ingest.onelake_bronze import ingest_csv_to_onelake_bronze
 from src.transform.silver_gold_delta import transform_bronze_to_silver_and_gold
 from src.warehouse.fabric_warehouse_sql import build_and_query_warehouse
@@ -18,15 +19,22 @@ from src.warehouse.fabric_warehouse_sql import DUCKDB_CONFIG
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def run_end_to_end_pipeline(base_dir: Path | None = None, *, output_dir: Path | None = None) -> dict:
+def run_end_to_end_pipeline(base_dir: Path | None = None, *, output_dir: Path | None = None, profile: str = "sample") -> dict:
     """Read the fixtures; isolate generated data unless an output location is given."""
+    if profile not in {"sample", "retail"}:
+        raise ValueError("unknown dataset profile")
     if output_dir is None:
         with TemporaryDirectory(prefix="fabric-portfolio-") as temp:
-            return run_end_to_end_pipeline(base_dir, output_dir=Path(temp))
+            return run_end_to_end_pipeline(base_dir, output_dir=Path(temp), profile=profile)
     raw = (base_dir or ROOT) / "data" / "raw"
-    bronze = ingest_csv_to_onelake_bronze(raw / "ecommerce_orders_sample.csv", output_dir)
+    orders_path = raw / "ecommerce_orders_sample.csv"
+    if profile == "retail":
+        output_dir.mkdir(parents=True, exist_ok=True)
+        orders_path = output_dir / "synthetic_orders.csv"
+        generate_orders(orders_path)
+    bronze = ingest_csv_to_onelake_bronze(orders_path, output_dir)
     del bronze["table_path"]
-    medallion = transform_bronze_to_silver_and_gold(output_dir)
+    medallion = transform_bronze_to_silver_and_gold(output_dir, detailed_counts=profile == "retail")
     db = output_dir / "fabric_warehouse.duckdb"
     warehouse = build_and_query_warehouse(output_dir, db)
     with duckdb.connect(str(db), read_only=True, config=DUCKDB_CONFIG) as sql:
@@ -37,6 +45,7 @@ def run_end_to_end_pipeline(base_dir: Path | None = None, *, output_dir: Path | 
         fields = [d[0] for d in cursor.description]
         rows = [dict(zip(fields, row)) for row in cursor.fetchall()]
     return {
+        **({"dataset": "Generated synthetic retail · 2025"} if profile == "retail" else {}),
         "engine": "Local Delta Lake + DuckDB",
         "bronze": bronze,
         "medallion": medallion,
@@ -68,10 +77,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--snapshot", type=Path)
+    parser.add_argument("--profile", choices=["sample", "retail"], default="sample")
     args = parser.parse_args()
     if args.snapshot and args.output_dir and args.snapshot.resolve().is_relative_to(args.output_dir.resolve()):
         parser.error("--snapshot must be outside the mutable --output-dir")
-    report = json.dumps(run_end_to_end_pipeline(output_dir=args.output_dir), indent=2, sort_keys=True, allow_nan=False)
+    report = json.dumps(run_end_to_end_pipeline(output_dir=args.output_dir, profile=args.profile), indent=2, sort_keys=True, allow_nan=False)
     if args.snapshot:
         publish_snapshot(args.snapshot, report)
     else:

@@ -21,13 +21,14 @@
 <p class="query-note" id="query-note"></p>
 <pre class="statement" aria-label="Read-only SQL statement"><code id="fixed-sql">SELECT order_id, customer_id, region, category, order_month, net_revenue_usd
 FROM gold_fact_sales WHERE (? IS NULL OR region = ?)
-ORDER BY net_revenue_usd DESC, order_id LIMIT 15</code></pre>
+ORDER BY net_revenue_usd DESC, order_id LIMIT 15 OFFSET ?</code></pre>
 <div class="toolbar"><div><h3>Gold sales facts</h3><p id="bindings"></p></div>
 <div class="controls"><label for="region">Region <select id="region"><option value="">All regions</option></select></label><button type="button" id="run" hidden>Run query</button></div></div>
 <div class="scroll" tabindex="0" role="region" aria-labelledby="query-title"><table>
 <thead><tr><th scope="col">Order</th><th scope="col">Region</th><th scope="col">Category</th><th scope="col">Month</th><th scope="col">Net USD</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <p id="result" role="status"></p>
+<div class="controls" id="pagination" hidden><button type="button" id="previous">Previous page</button><button type="button" id="next">Next page</button></div>
 </section>
 <section id="replay-panel" class="replay" hidden aria-labelledby="replay-title"><h2 id="replay-title">Recorded event replay</h2><p id="replay"></p></section>
 <footer><a href="./snapshot.json">Download exported snapshot (JSON)</a></footer>

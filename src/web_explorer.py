@@ -1,11 +1,12 @@
 """Serve the synthetic warehouse as a same-origin, read-only portfolio demo."""
 from contextlib import asynccontextmanager
 from pathlib import Path
+import os
 from tempfile import TemporaryDirectory
 from typing import Literal
 
 import duckdb
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse
 
 from src.run_pipeline import ROOT, run_end_to_end_pipeline
@@ -18,7 +19,7 @@ SITE = ROOT / "site"
 async def lifespan(app: FastAPI):
     with TemporaryDirectory(prefix="fabric-demo-") as scratch:
         workspace = Path(scratch)
-        app.state.report = run_end_to_end_pipeline(output_dir=workspace)
+        app.state.report = run_end_to_end_pipeline(output_dir=workspace, profile=os.getenv("FABRIC_PROFILE", "retail"))
         app.state.db = workspace / "fabric_warehouse.duckdb"
         yield
 
@@ -45,15 +46,20 @@ async def pipeline_summary(request: Request):
 
 
 @app.get("/api/sql-preview")
-async def sql_preview(request: Request, region: Literal["APAC", "EMEA", "NA"] | None = None):
+async def sql_preview(request: Request, region: Literal["APAC", "EMEA", "NA"] | None = None, page: int = Query(1, ge=1, le=1000)):
     with duckdb.connect(str(request.app.state.db), read_only=True, config=DUCKDB_CONFIG) as db:
+        total = db.execute(
+            "SELECT COUNT(*) FROM gold_fact_sales WHERE (? IS NULL OR region = ?)",
+            [region, region],
+        ).fetchone()[0]
         query = db.execute("""
             SELECT order_id, customer_id, region, category, order_month, net_revenue_usd
             FROM gold_fact_sales WHERE (? IS NULL OR region = ?)
-            ORDER BY net_revenue_usd DESC, order_id LIMIT 15
-        """, [region, region])
+            ORDER BY net_revenue_usd DESC, order_id LIMIT 15 OFFSET ?
+        """, [region, region, (page - 1) * 15])
         fields = [column[0] for column in query.description]
-        return {"rows": [dict(zip(fields, row)) for row in query.fetchall()]}
+        return {"rows": [dict(zip(fields, row)) for row in query.fetchall()],
+                "total": total, "page": page, "page_size": 15}
 
 
 @app.get("/", response_class=HTMLResponse)

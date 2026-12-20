@@ -55,3 +55,32 @@ recorded events (404.47 ms P95), not a live stream. Snapshot replacement is
 atomic; an explicit `--output-dir` is mutable and must be separate from the
 snapshot. See the [architecture notes](docs/ARCHITECTURE.md) and
 [example hosting configuration](render.yaml).
+
+## Generated retail profile
+
+The live app defaults to a repeatable **synthetic** 2025 retail dataset, not
+customer records. It generates the CSV in temporary storage from a fixed seed.
+Twelve months have different order volumes; regional mix, product, quantity and
+discount vary. The fixture produced 10,000 completed orders, 250 exact
+duplicate rows and 400 unique cancellations. Silver counts removals after
+deduplication; the 36 Gold region/month groups are aggregates, not 36 orders.
+
+The screenshots and figures above describe the **small sample**, not the larger profile. To reproduce
+that profile in the live app, set `FABRIC_PROFILE=sample` before starting Uvicorn.
+The CLI still defaults to the small sample. To request the larger dataset:
+
+```sh
+python -m src.run_pipeline --profile retail --snapshot build/retail-snapshot.json
+curl 'http://127.0.0.1:7860/api/sql-preview?region=APAC&page=2'
+```
+
+The live API returns 15 rows at a time, ordered by revenue then order ID. It
+counts all matching orders even for an empty page, with validated page bounds
+and fixed read-only SQL. The static preview is still the checked-in small
+snapshot and does not execute queries. No generated CSV or warehouse is stored
+in Git.
+
+One single-worker Linux cloud rehearsal with the configured thread limits reached
+Uvicorn readiness in 2.875 s (process RSS 371,532 kB, high-water RSS 374,996 kB
+at startup). APAC had 2,825 of the 10,000 orders. This is one smoke measurement,
+not a throughput benchmark, a Render memory measurement, or a hosting claim.

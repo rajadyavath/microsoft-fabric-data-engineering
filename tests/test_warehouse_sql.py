@@ -18,7 +18,8 @@ def test_warehouse_sql_analytics(tmp_path: Path):
     assert {r["region"] for r in wh["region_summary"]} == {"NA", "EMEA", "APAC"}
 
 
-def test_fabric_web_explorer_endpoints():
+def test_fabric_web_explorer_endpoints(monkeypatch):
+    monkeypatch.setenv("FABRIC_PROFILE", "sample")
     with TestClient(app) as client:
         assert client.get("/health").status_code == 200
         assert client.get("/").status_code == 200
@@ -38,6 +39,7 @@ def test_fabric_web_explorer_endpoints():
 
 
 def test_public_queries_do_not_rebuild_pipeline(monkeypatch):
+    monkeypatch.setenv("FABRIC_PROFILE", "sample")
     def unavailable(*args, **kwargs):
         raise AssertionError("batch pipeline must not run again")
 
