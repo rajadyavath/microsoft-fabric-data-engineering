@@ -3,14 +3,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 import duckdb
 from src.ingest.onelake_bronze import ingest_csv_to_onelake_bronze
 from src.transform.silver_gold_delta import transform_bronze_to_silver_and_gold
 from src.warehouse.fabric_warehouse_sql import build_and_query_warehouse
 from src.realtime.eventstream_analytics import analyze_eventstream
+
+from src.warehouse.fabric_warehouse_sql import DUCKDB_CONFIG
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -26,7 +29,7 @@ def run_end_to_end_pipeline(base_dir: Path | None = None, *, output_dir: Path | 
     medallion = transform_bronze_to_silver_and_gold(output_dir)
     db = output_dir / "fabric_warehouse.duckdb"
     warehouse = build_and_query_warehouse(output_dir, db)
-    with duckdb.connect(str(db), read_only=True) as sql:
+    with duckdb.connect(str(db), read_only=True, config=DUCKDB_CONFIG) as sql:
         cursor = sql.execute("""
             SELECT order_id, customer_id, region, category, order_month, net_revenue_usd
             FROM gold_fact_sales ORDER BY net_revenue_usd DESC, order_id LIMIT 15
@@ -43,15 +46,34 @@ def run_end_to_end_pipeline(base_dir: Path | None = None, *, output_dir: Path | 
     }
 
 
+def publish_snapshot(destination: Path, report: str) -> None:
+    """Flush a complete same-directory file before replacing the last good JSON."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    staged = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                dir=destination.parent, prefix=".snapshot-", suffix=".tmp",
+                                delete=False) as stream:
+            staged = Path(stream.name)
+            stream.write(report + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(staged, destination)
+    finally:
+        if staged is not None:
+            staged.unlink(missing_ok=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--snapshot", type=Path)
     args = parser.parse_args()
+    if args.snapshot and args.output_dir and args.snapshot.resolve().is_relative_to(args.output_dir.resolve()):
+        parser.error("--snapshot must be outside the mutable --output-dir")
     report = json.dumps(run_end_to_end_pipeline(output_dir=args.output_dir), indent=2, sort_keys=True, allow_nan=False)
     if args.snapshot:
-        args.snapshot.parent.mkdir(parents=True, exist_ok=True)
-        args.snapshot.write_text(report + "\n", encoding="utf-8")
+        publish_snapshot(args.snapshot, report)
     else:
         print(report)
 

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: fabric-lakehouse-observatory
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r requirements.txt && python -m pip check
+    startCommand: python -m uvicorn src.web_explorer:app --host 0.0.0.0 --port "$PORT" --workers 1 --limit-concurrency 8
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.16"
+      - key: RAYON_NUM_THREADS
+        value: "1"
+      - key: TOKIO_WORKER_THREADS
+        value: "2"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
