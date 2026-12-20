@@ -75,3 +75,32 @@ eight events, with P95 latency **404.47 ms** and two events over 250 ms.
 For this small dataset Silver compaction added zero files; no performance claim is made.
 The local Python 3.12 suite passed six checks including the CLI pipeline's output
 contract and FastAPI endpoints. This is a portfolio example, not production throughput evidence.
+
+### Live frontend and read-only backend
+
+After installing the locked `requirements.txt` on Python 3.12, start the local
+service:
+
+```bash
+python -m uvicorn src.web_explorer:app --host 127.0.0.1 --port 7860 --workers 1
+```
+
+Visit http://127.0.0.1:7860. The same-origin dashboard reads the pipeline summary
+from `GET /api/pipeline`; changing the Region dropdown makes an actual
+parameterized DuckDB query via `GET /api/sql-preview?region=APAC`. The query
+accepts only APAC, EMEA or NA (or no filter), and returns at most 15 rows. The
+DuckDB file is built once in a disposable directory at startup and opened
+read-only by the API. No public endpoint accepts uploads, writes, SQL text or
+batch restart requests. `GET /health` checks warehouse accessibility. The
+separate GitHub Pages version remains a static snapshot, with no backend.
+
+`render.yaml` describes a single free web service: a pinned Python runtime, a
+single Uvicorn worker, bounded concurrency and DuckDB limits; no paid disk or
+managed database. Free instances can sleep and must rebuild synthetic data
+on restart. This is a toy-data portfolio workload, not a capacity benchmark,
+real-time Eventstream, or a deployment into Microsoft Fabric.
+
+CLI `--snapshot` writes a complete JSON file beside the destination and then
+replaces it atomically. Keep it outside `--output-dir`, which contains mutable
+Delta/DuckDB files and is not a cross-engine transaction. Use fresh output
+directories for reproducible reports (persistent Delta versions advance).

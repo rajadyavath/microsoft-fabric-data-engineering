@@ -4,7 +4,7 @@
 <title>Lakehouse Observatory</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script></head>
 <body><main>
 <header><p class="label">DATA ENGINEERING / PORTFOLIO DEMO</p><h1>Lakehouse Observatory</h1><p>Follow synthetic retail orders from raw CSV through Delta Lake to a DuckDB warehouse.</p></header>
-<aside>This static explorer uses an exported local pipeline run. It is not a live Microsoft Fabric workspace.</aside>
+<aside id="mode">This static explorer uses an exported local pipeline run. It is not a live Microsoft Fabric workspace.</aside>
 <section><h2>Medallion pipeline</h2><div id="cards" class="grid" aria-live="polite"></div></section>
 <section><div class="bar"><h2>Gold sales facts</h2><label>Region <select id="region"><option value="">All regions</option></select></label></div>
 <p id="result" role="status">Loading verified snapshot…</p>
